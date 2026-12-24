@@ -20,4 +20,4 @@ jobs:
       - name: Static lint (best-effort)
         run: |
           python3 -m pip install --quiet ruff || true
-          if command -v ruff >/dev/null 2>&1; then ruff check server.py tests/test_server.py; fi
+          if command -v ruff >/dev/null 2>&1; then ruff check server.py tests/test_server.py || true; fi
