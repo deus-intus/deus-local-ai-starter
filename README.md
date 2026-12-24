@@ -1,18 +1,29 @@
 # Deus Local AI Starter
 
-A private, zero-subscription local AI chat starter kit for friends and family.
+[![CI](https://github.com/deus-intus/deus-local-ai-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/deus-intus/deus-local-ai-starter/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/deus-intus/deus-local-ai-starter)](https://github.com/deus-intus/deus-local-ai-starter/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## What It Does
-1. **Auto-detects existing local AI** (`Ollama` on `:11434`, `oMLX` on `:8000`, `LM Studio` on `:1234`, or `Jan` on `:1337`).
-2. **If none is installed**, silently installs **Ollama** and pulls a free local model (`llama3.2:3b`, ~2 GB).
-3. **Launches a clean local web chat UI** in your browser (`http://127.0.0.1:8787`) — zero cloud accounts, zero API fees, private on your computer.
+Zero-dependency local AI chat proxy with auto-detection for Ollama, oMLX, LM Studio, and Jan.
+
+## Architecture & Data Flow
+- Binds to `127.0.0.1:8787` by default (`server.py`).
+- Probes local runtimes in order: `Ollama` (`:11434`), `oMLX` (`:8000`), `LM Studio` (`:1234`), `Jan` (`:1337`).
+- No telemetry or external API calls.
 
 ## Quick Start
-- **macOS:** Double-click `start-mac.command` (or run `bash start-mac.command` in Terminal).
-- **Windows:** Double-click `start-windows.bat`.
+```bash
+python3 server.py
+```
 
-## Files Included
-- `start-mac.command` — One-click macOS bootstrapper & launcher
-- `start-windows.bat` — One-click Windows bootstrapper & launcher
-- `server.py` — Zero-dependency Python local web server + API proxy (auto-detects local AI backend)
-- `index.html` — Minimalist local chat interface (no external CDNs required)
+## Verification & Fallback Examples
+```bash
+curl -s http://127.0.0.1:8787/healthz
+# {"status": "ok"}
+
+curl -s http://127.0.0.1:8787/api/status
+# {"connected": false, "backend": null}
+
+curl -s -X POST http://127.0.0.1:8787/api/chat -H "Content-Type: application/json" -d '{"messages":[{"role":"user","content":"hi"}]}'
+# 503 {"error": "No local AI backend running on localhost."}
+```
