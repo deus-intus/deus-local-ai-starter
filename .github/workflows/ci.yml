@@ -17,3 +17,7 @@ jobs:
         run: python3 -m py_compile server.py tests/test_server.py
       - name: Unit tests
         run: python3 -m unittest discover -s tests -p "test_*.py" -v
+      - name: Static lint (best-effort)
+        run: |
+          python3 -m pip install --quiet ruff || true
+          if command -v ruff >/dev/null 2>&1; then ruff check server.py tests/test_server.py; fi
